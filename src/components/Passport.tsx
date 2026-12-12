@@ -12,7 +12,9 @@ export default function Passport() {
     () => loadTravelData().visitedCountries
   );
   const [shareOpen, setShareOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => window.innerWidth >= 768
+  );
 
   const handleToggleCountry = useCallback(
     (id: string) => {
