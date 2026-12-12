@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import * as d3 from "d3";
-import * as topojson from "topojson-client";
-import type { Topology, GeometryCollection } from "topojson-specification";
 import { CONTINENT_MAP } from "@/lib/types";
+import { worldCountries } from "@/lib/world";
 
 interface WorldMapProps {
   visitedCountries: string[];
-  onToggleCountry: (id: string, name: string) => void;
+  onToggleCountry: (id: string) => void;
 }
 
 interface CountryFeature extends GeoJSON.Feature {
@@ -16,19 +15,15 @@ interface CountryFeature extends GeoJSON.Feature {
   properties: { name: string };
 }
 
-const WORLD_ATLAS_URL =
-  "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
-
 export default function WorldMap({
   visitedCountries,
   onToggleCountry,
 }: WorldMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const worldDataRef = useRef<Topology | null>(null);
 
   const render = useCallback(() => {
-    if (!svgRef.current || !worldDataRef.current) return;
+    if (!svgRef.current) return;
 
     const svg = d3.select(svgRef.current);
     const container = svgRef.current.parentElement;
@@ -96,15 +91,8 @@ export default function WorldMap({
       .attr("stroke", "#1e3a5f")
       .attr("stroke-width", 0.5);
 
-    const topo = worldDataRef.current as unknown as Topology;
-    const countries = topojson.feature(
-      topo,
-      topo.objects.countries as GeometryCollection
-    );
-
     const tooltip = d3.select(tooltipRef.current);
-    const features = (countries as unknown as GeoJSON.FeatureCollection)
-      .features as unknown as CountryFeature[];
+    const features = worldCountries().features as unknown as CountryFeature[];
 
     const getId = (d: CountryFeature) => String(d.id || "");
 
@@ -171,19 +159,9 @@ export default function WorldMap({
       })
       .on("click", function (_: MouseEvent, d: CountryFeature) {
         const id = getId(d);
-        const name = d.properties?.name || "Unknown";
-        onToggleCountry(id, name);
+        if (id) onToggleCountry(id);
       });
   }, [visitedCountries, onToggleCountry]);
-
-  useEffect(() => {
-    fetch(WORLD_ATLAS_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        worldDataRef.current = data;
-        render();
-      });
-  }, [render]);
 
   useEffect(() => {
     render();

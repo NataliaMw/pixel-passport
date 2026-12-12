@@ -2,17 +2,14 @@
 
 import { useRef, useEffect, useCallback, useState } from "react";
 import * as d3 from "d3";
-import * as topojson from "topojson-client";
 import { TOTAL_COUNTRIES } from "@/lib/types";
+import { worldCountries } from "@/lib/world";
 
 interface ShareCardProps {
   visitedCountries: string[];
   isOpen: boolean;
   onClose: () => void;
 }
-
-const WORLD_ATLAS_URL =
-  "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
 
 export default function ShareCard({
   visitedCountries,
@@ -54,13 +51,7 @@ export default function ShareCard({
     }
 
     try {
-      const res = await fetch(WORLD_ATLAS_URL);
-      const worldData = await res.json();
-
-      const countries = topojson.feature(
-        worldData,
-        worldData.objects.countries
-      ) as unknown as GeoJSON.FeatureCollection;
+      const countries = worldCountries();
 
       const projection = d3
         .geoNaturalEarth1()

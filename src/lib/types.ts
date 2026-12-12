@@ -229,6 +229,8 @@ export const CONTINENT_MAP: Record<string, string> = {
   "894": "Africa",
   "900": "Europe",
   "-99": "Asia",
+  "158": "Asia",
+  "010": "Antarctica",
 };
 
 export const TOTAL_COUNTRIES = 195;
